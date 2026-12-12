@@ -28,13 +28,13 @@ Autor: **Daniel P. Oliveira** — Unitel (Apoio IT, Universidade Europeia / IADE
 - **Temas** — 12 temas, incluindo Win95 em CRT, Terminal vintage e Terminus
   (identidade escura de calendário, aproximada).
 - **Backup e migração** — exportar/importar JSON; importa backups das versões
-  7, 8, 9, 9.3, 9.4, 9.5 e 9.5B sem perdas (conversão + higienização
+  7, 8, 9, 9.3, 9.4, 9.5, 9.5B, 9.5C e 9.6 sem perdas (conversão + higienização
   automática: deduplicação, correção de ids, normalização de estados).
 - **Cesto recuperável** — nada se perde sem confirmação.
 
 ## Como usar
 
-1. Abre o ficheiro `apoio-it-v9.5C.html` diretamente no navegador
+1. Abre o ficheiro `apoio-it-9.6.html` diretamente no navegador
    (duplo clique; funciona em `file://`, sem servidor).
 2. Para recuperar os teus dados, vai a **Configurações → Importar backup**
    e escolhe o teu ficheiro `helpdesk-backup-v9-*.json`.
@@ -45,7 +45,7 @@ Autor: **Daniel P. Oliveira** — Unitel (Apoio IT, Universidade Europeia / IADE
 
 ## Publicar no GitHub Pages
 
-Copia `apoio-it-v9.5C.html` para `index.html` na raiz do repositório e ativa
+Copia `apoio-it-9.6.html` para `index.html` na raiz do repositório e ativa
 o GitHub Pages nas definições do repositório. O ficheiro continua a funcionar
 sozinho; os dados de cada utilizador ficam no seu próprio navegador.
 
