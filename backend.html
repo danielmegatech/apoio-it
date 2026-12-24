@@ -26,5 +26,56 @@ async function list(el,table){var rows=await rest(table+"?select=*&order=id.desc
 async function boot(){if(!session)return;var u=await api("/auth/v1/user");$("auth").hidden=true;$("app").hidden=false;$("who").textContent=u.email;var p=await rest("profiles?auth_user_id=eq."+u.id+"&select=*");$("profile").textContent=p.length?("Perfil: "+p[0].name+" · "+p[0].profile_type):"Sem perfil aprovado. Pede ao Backend.";if(p.length){await list("records","records");await list("tasks","tasks");await list("kb","kb_articles")}} 
 $("addrec").onclick=async function(){await rest("records",{method:"POST",json:{title:$("rectitle").value||"DEMO",status:"aberto",data:{demo:true}}});await list("records","records")};
 $("addtask").onclick=async function(){await rest("tasks",{method:"POST",json:{title:$("tasktitle").value}});await list("tasks","tasks")};
+
+/* auth-fix v2 (24 dez): erros pt-BR, redirect_to na query, validacao, hash de erro */
+(function(){
+var SKEY=SB.schema==="suporte_it_bd"?"sb-session-suporte":"sb-session-"+SB.schema;
+function amsg(t,ok){var m=$("authmsg");m.textContent=t;m.className=ok?"ok":"err"}
+function pt(e){var s=String(e&&e.message||e);
+ if(/invalid login credentials/i.test(s))return "Email ou palavra-passe errados. Se ainda nao definiste palavra-passe, usa 'Esqueci a palavra-passe'.";
+ if(/email not confirmed/i.test(s))return "Email ainda nao confirmado. Usa 'Esqueci a palavra-passe' para definir uma nova.";
+ if(/already registered|user already/i.test(s))return "Esta conta ja existe. Entra com a palavra-passe ou usa 'Esqueci a palavra-passe'.";
+ if(/rate limit|too many/i.test(s))return "Muitos emails pedidos. Espera uns minutos e tenta outra vez (o Supabase limita emails por hora).";
+ if(/password.*(short|least|6)/i.test(s))return "Palavra-passe demasiado curta: minimo 6 caracteres.";
+ if(/invalid email|unable to validate email/i.test(s))return "Email invalido. Confirma o endereco.";
+ if(/expired|otp_expired/i.test(s))return "Link expirado ou ja usado. Pede um novo em 'Esqueci a palavra-passe'.";
+ if(/failed to fetch|network/i.test(s))return "Sem ligacao ao Supabase. Confirma a internet e tenta outra vez.";
+ return "Erro: "+s}
+function creds(){var em=$("email").value.trim().toLowerCase(),pw=$("password").value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error("Escreve um email valido.");
+ if(pw.length<6)throw new Error("Palavra-passe: minimo 6 caracteres.");
+ return{email:em,password:pw}}
+function busy(b){["login","signup","reset","setpw"].forEach(function(id){if($(id))$(id).disabled=b})}
+var here=location.origin+location.pathname;
+$("login").onclick=async function(){busy(true);try{var c=creds();
+ session=await api("/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
+ sessionStorage.setItem(SKEY,JSON.stringify(session));amsg("A entrar...",true);await boot()}
+ catch(e){amsg(pt(e))}finally{busy(false)}};
+$("signup").onclick=async function(){busy(true);try{var c=creds();
+ var d=await api("/auth/v1/signup?redirect_to="+encodeURIComponent(here),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
+ if(d.access_token){session=d;sessionStorage.setItem(SKEY,JSON.stringify(d));amsg("Conta criada. A entrar...",true);await boot()}
+ else if(d.id||d.user){amsg("Se este email ainda nao tinha conta, ela foi criada. Se ja tinhas conta, entra ou usa 'Esqueci a palavra-passe'.")}
+ else amsg("Conta criada. Agora carrega em Entrar.",true)}
+ catch(e){amsg(pt(e))}finally{busy(false)}};
+$("reset").onclick=async function(ev){ev.preventDefault();busy(true);try{
+ var em=$("email").value.trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw new Error("Escreve primeiro o email da conta.");
+ await api("/auth/v1/recover?redirect_to="+encodeURIComponent(here),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});
+ amsg("Email enviado para "+em+" (ve tambem spam). Abre o link mais recente e define a palavra-passe. Nao peças outro entretanto.",true)}
+ catch(e){amsg(pt(e))}finally{busy(false)}};
+$("setpw").onclick=async function(){busy(true);try{var pw=$("password2").value;
+ if(pw.length<6)throw new Error("Palavra-passe: minimo 6 caracteres.");
+ if(!session)throw new Error("Link expirado ou ja usado. Pede um novo em 'Esqueci a palavra-passe'.");
+ await api("/auth/v1/user",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})});
+ amsg("Palavra-passe guardada. A entrar...",true);$("newpw").hidden=true;await boot()}
+ catch(e){amsg(pt(e))}finally{busy(false)}};
+var h=new URLSearchParams(location.hash.slice(1));
+if(h.get("error")||h.get("error_code")){amsg(pt(new Error(h.get("error_description")||h.get("error_code")||h.get("error"))));history.replaceState(null,"",location.pathname)}
+if(h.get("type")==="recovery"&&h.get("access_token")){$("newpw").hidden=false;amsg("Link aceite. Define a tua palavra-passe abaixo.",true)}
+var hint=document.createElement("p");hint.className="small";
+hint.textContent="Conta do Daan: danielinlisbon351@gmail.com (mesma nos 3 backends). Musicos: criar conta com o vosso email e pedir acesso.";
+$("auth").appendChild(hint);
+})();
+
 boot().catch(function(e){});
 </script></body></html>
