@@ -25,16 +25,18 @@ Autor: **Daniel P. Oliveira** — Unitel (Apoio IT, Universidade Europeia / IADE
   relatório do dia (inclui o relatório corrido para o Telmo, gestor de suporte).
 - **Gráficos e retrospectiva** — por estado (Concluído é sempre verde),
   subserviço, serviço, campus, canal, prioridade, nível e evolução semanal.
-- **Temas** — 12 temas, incluindo Win95 em CRT, Terminal vintage e Terminus
-  (identidade escura de calendário, aproximada).
+- **Temas** — 19 temas modernos com previews, animações no cabeçalho e texturas.
+- **Panorama OGC** — métricas realistas e texto para Teams; durações só com
+  início+fecho válidos.
+- **Burndown e períodos** — Hoje/Semana/Mês/3 meses/Ano/Total em todos os gráficos.
 - **Backup e migração** — exportar/importar JSON; importa backups das versões
-  7, 8, 9, 9.3, 9.4, 9.5, 9.5B, 9.5C e 9.6 sem perdas (conversão + higienização
+  7, 8, 9, 9.3, 9.4, 9.5 e 9.5B sem perdas (conversão + higienização
   automática: deduplicação, correção de ids, normalização de estados).
 - **Cesto recuperável** — nada se perde sem confirmação.
 
 ## Como usar
 
-1. Abre o ficheiro `apoio-it-9.6.html` diretamente no navegador
+1. Abre o ficheiro `index.html` diretamente no navegador
    (duplo clique; funciona em `file://`, sem servidor).
 2. Para recuperar os teus dados, vai a **Configurações → Importar backup**
    e escolhe o teu ficheiro `helpdesk-backup-v9-*.json`.
@@ -45,11 +47,16 @@ Autor: **Daniel P. Oliveira** — Unitel (Apoio IT, Universidade Europeia / IADE
 
 ## Publicar no GitHub Pages
 
-Copia `apoio-it-9.6.html` para `index.html` na raiz do repositório e ativa
+Copia `index.html` para `index.html` na raiz do repositório e ativa
 o GitHub Pages nas definições do repositório. O ficheiro continua a funcionar
 sozinho; os dados de cada utilizador ficam no seu próprio navegador.
 
 ## Versões
+
+- **v9.7** — versão oficial: Panorama OGC, textos auditados (46 categorias,
+  136 KB), KB bidirecional, 19 temas, burndown/períodos, guardrails de
+  acompanhamento de feedback, importação com confirmação na página.
+- **v9.6** — versão aprovada anterior.
 
 - **v9.5C** — cobertura total de textos (53 cenários, 136 KB, 7 tipos),
   animações, temas Win95 CRT / Terminal vintage / Terminus, README.
